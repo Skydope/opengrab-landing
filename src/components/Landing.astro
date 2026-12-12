@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Features from './Features.astro';
+import HowItWorks from './HowItWorks.astro';
+import Showcase from './Showcase.astro';
+import Download from './Download.astro';
+import SelfHost from './SelfHost.astro';
+import Faq from './Faq.astro';
+import Footer from './Footer.astro';
+import es from '../i18n/es';
+import en from '../i18n/en';
+
+interface Props {
+  lang: 'es' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = lang === 'es' ? es : en;
+---
+
+<Base lang={lang} t={t}>
+  <Nav lang={lang} t={t} />
+  <main id="main">
+    <Hero t={t} />
+    <Features t={t} />
+    <HowItWorks t={t} />
+    <Showcase t={t} />
+    <Download t={t} />
+    <SelfHost t={t} />
+    <Faq t={t} />
+  </main>
+  <Footer lang={lang} t={t} />
+</Base>

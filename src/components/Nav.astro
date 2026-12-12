@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/small-logo.png';
+import Icon from './Icon.astro';
+import { REPO } from '../lib/release';
+import type es from '../i18n/es';
+
+interface Props {
+  lang: 'es' | 'en';
+  t: typeof es;
+}
+
+const { lang, t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = lang === 'es' ? `${base}/` : `${base}/en/`;
+const other = lang === 'es' ? `${base}/en/` : `${base}/`;
+---
+
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href={home}>
+      <Image src={logo} alt="" width={32} height={32} />
+      <span>OpenGrab</span>
+    </a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#funciones">{t.nav.features}</a></li>
+        <li><a href="#como-funciona">{t.nav.how}</a></li>
+        <li><a href="#docker">{t.nav.selfhost}</a></li>
+        <li><a href="#faq">{t.nav.faq}</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <a class="lang" href={other} hreflang={lang === 'es' ? 'en' : 'es'}>{lang === 'es' ? 'EN' : 'ES'}</a>
+      <a class="icon-link" href={REPO} aria-label="GitHub"><Icon name="github" size={20} /></a>
+      <a class="btn btn-primary nav-cta" href="#descargar">{t.nav.download}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: saturate(160%) blur(14px);
+    background: color-mix(in srgb, var(--ink) 78%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 68px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .brand img {
+    border-radius: 50%;
+  }
+  ul {
+    display: flex;
+    gap: 1.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a,
+  .lang {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.15s;
+  }
+  nav a:hover,
+  .lang:hover,
+  .icon-link:hover {
+    color: var(--text);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    margin-left: auto;
+  }
+  .lang {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+  .icon-link {
+    display: grid;
+    color: var(--muted);
+  }
+  .nav-cta {
+    min-height: 40px;
+    padding: 0 1.1rem;
+    font-size: 0.92rem;
+    box-shadow: none;
+  }
+  @media (max-width: 860px) {
+    nav {
+      display: none;
+    }
+  }
+  @media (max-width: 420px) {
+    .nav-cta {
+      display: none;
+    }
+  }
+</style>

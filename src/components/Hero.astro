@@ -1,0 +1,311 @@
+---
+import { getImage } from 'astro:assets';
+import otterDark from '../assets/otter-dark.png';
+import otterLight from '../assets/otter-light.png';
+import Icon from './Icon.astro';
+import { REPO, release } from '../lib/release';
+import type es from '../i18n/es';
+
+interface Props {
+  t: typeof es;
+}
+
+const { t } = Astro.props;
+const [dark, light] = await Promise.all([
+  getImage({ src: otterDark, width: 900, format: 'webp' }),
+  getImage({ src: otterLight, width: 900, format: 'webp' }),
+]);
+const platforms = Object.fromEntries(
+  release.platforms.map((p) => [p.id, { href: p.href, label: `${t.hero.ctaFor} ${t.download.platforms[p.id].name}`, size: p.size }]),
+);
+---
+
+<section class="hero">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="copy">
+      <p class="eyebrow"><span class="dot"></span>{release.version} · {t.hero.eyebrow}</p>
+      <h1>
+        <span>{t.hero.title[0]}</span>
+        <span class="accent">{t.hero.title[1]}</span>
+      </h1>
+      <p class="lead">{t.hero.lead}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#descargar" data-os-cta data-platforms={JSON.stringify(platforms)}>
+          <Icon name="download" />
+          <span data-os-label>{t.hero.cta}</span>
+        </a>
+        <a class="btn btn-ghost" href={REPO}>
+          <Icon name="github" />
+          {t.hero.secondary}
+        </a>
+      </div>
+      <p class="meta">
+        <span data-os-size hidden></span>
+        {t.hero.meta}
+        <a href="#descargar" data-os-other hidden>{t.hero.other}</a>
+      </p>
+    </div>
+
+    <div class="visual">
+      <div class="glow" aria-hidden="true"></div>
+      <picture>
+        <source media="(prefers-color-scheme: light)" srcset={light.src} />
+        <img class="otter" src={dark.src} alt="" width="450" height="385" fetchpriority="high" />
+      </picture>
+
+      <div class="mock card" aria-hidden="true">
+        <div class="mock-bar">
+          <span class="mock-url">{t.hero.mockUrl}</span>
+          <span class="mock-go">{t.hero.mockGo}</span>
+        </div>
+        <div class="mock-pills">
+          <span class="on">1080p</span><span>720p</span><span>480p</span><span>MP3</span>
+        </div>
+        <div class="mock-progress"><span></span></div>
+        <p class="mock-done"><Icon name="check" size={16} />{t.hero.mockDone}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Os = 'windows' | 'mac' | 'linux';
+  const ua = navigator.userAgent;
+  // Mobile no tiene app de escritorio: dejamos el CTA genérico que lleva a #descargar.
+  const os: Os | null = /Android|iPhone|iPad|iPod/i.test(ua)
+    ? null
+    : /Win/i.test(ua)
+      ? 'windows'
+      : /Mac/i.test(ua)
+        ? 'mac'
+        : /Linux|X11|CrOS/i.test(ua)
+          ? 'linux'
+          : null;
+
+  const cta = document.querySelector<HTMLAnchorElement>('[data-os-cta]');
+  if (os && cta) {
+    const p = JSON.parse(cta.dataset.platforms!)[os];
+    cta.href = p.href;
+    cta.querySelector('[data-os-label]')!.textContent = p.label;
+    const size = document.querySelector<HTMLElement>('[data-os-size]')!;
+    size.textContent = `${p.size} ·`;
+    size.hidden = false;
+    document.querySelector<HTMLElement>('[data-os-other]')!.hidden = false;
+    document.querySelector(`[data-platform="${os}"]`)?.classList.add('is-detected');
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(4rem, 9vw, 7rem);
+  }
+  .bg {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 20%, transparent 75%);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .hero-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+  }
+  h1 {
+    margin-top: 1.5rem;
+    font-size: clamp(2.6rem, 5.6vw, 4.3rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+  h1 span {
+    display: block;
+  }
+  .accent {
+    background: linear-gradient(100deg, var(--amber-strong), var(--amber) 45%, var(--blue) 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+  .lead {
+    margin-top: 1.5rem;
+    max-width: 560px;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    color: var(--muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2.2rem;
+  }
+  .ctas .btn {
+    min-height: 54px;
+    padding: 0 1.6rem;
+    font-size: 1.05rem;
+  }
+  .meta {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--faint);
+  }
+  .meta a {
+    color: var(--muted);
+    margin-left: 0.4rem;
+  }
+
+  .visual {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 420px;
+  }
+  .glow {
+    position: absolute;
+    width: 80%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--blue-soft), transparent 65%);
+    filter: blur(20px);
+  }
+  .visual picture {
+    display: contents;
+  }
+  .otter {
+    position: relative;
+    width: min(100%, 430px);
+    animation: float 7s ease-in-out infinite;
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  .mock {
+    position: absolute;
+    left: -6%;
+    bottom: -2%;
+    width: min(330px, 78%);
+    padding: 0.9rem;
+    box-shadow: var(--shadow);
+    font-size: 0.8rem;
+  }
+  .mock-bar {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.35rem 0.35rem 0.35rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--term-bg);
+  }
+  .mock-url {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+  .mock-go {
+    padding: 0.35rem 0.7rem;
+    border-radius: 7px;
+    background: var(--amber);
+    color: var(--on-amber);
+    font-weight: 700;
+  }
+  .mock-pills {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.7rem;
+    font-family: var(--mono);
+  }
+  .mock-pills span {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    color: var(--faint);
+  }
+  .mock-pills .on {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .mock-progress {
+    height: 6px;
+    margin-top: 0.85rem;
+    border-radius: 99px;
+    background: var(--panel-2);
+    overflow: hidden;
+  }
+  .mock-progress span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--amber), var(--amber-strong));
+    transform-origin: left;
+    animation: fill 4.5s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+  @keyframes fill {
+    0% {
+      transform: scaleX(0.04);
+    }
+    70%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  .mock-done {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    color: var(--ok);
+    font-family: var(--mono);
+  }
+
+  @media (max-width: 900px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+    }
+    .lead {
+      margin-inline: auto;
+    }
+    .ctas {
+      justify-content: center;
+    }
+    .visual {
+      min-height: 0;
+      margin-top: 1rem;
+    }
+    .otter {
+      width: min(80%, 360px);
+    }
+    .mock {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin-top: -2.5rem;
+      text-align: left;
+    }
+  }
+</style>
