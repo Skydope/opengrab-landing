@@ -1,0 +1,173 @@
+---
+import Icon from './Icon.astro';
+import { REPO } from '../lib/release';
+import type es from '../i18n/es';
+
+interface Props {
+  t: typeof es;
+}
+
+const { t } = Astro.props;
+// Mismo quickstart que el README de OpenGrab.
+const cmd = `git clone ${REPO}.git && cd OpenGrab
+cp .env.example .env
+docker compose up -d`;
+---
+
+<section class="section" id="docker">
+  <div class="container wrap">
+    <div class="copy" data-reveal>
+      <span class="tag"><Icon name="docker" size={18} /> Docker</span>
+      <h2>{t.selfhost.title}</h2>
+      <p>{t.selfhost.lead}</p>
+      <ul class="links">
+        <li><a href={`${REPO}/blob/main/docs/INSTALL.md`}>{t.selfhost.docs} <Icon name="arrow" size={16} /></a></li>
+        <li><a href={`${REPO}/blob/main/docs/DEPLOY.md`}>{t.selfhost.deploy} <Icon name="arrow" size={16} /></a></li>
+      </ul>
+    </div>
+
+    <div class="term card" data-reveal>
+      <div class="term-head">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term-title">bash</span>
+        <button class="copy-btn" type="button" data-copy={cmd} data-copied={t.selfhost.copied}>
+          <Icon name="copy" size={16} />
+          <span>{t.selfhost.copy}</span>
+        </button>
+      </div>
+      <pre><code>{cmd.split('\n').map((l) => <span class="line">{l}</span>)}</code></pre>
+      <p class="open">
+        # {t.selfhost.open} <span>http://localhost:8800</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector('span')!;
+    const original = label.textContent;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = btn.dataset.copied!;
+        setTimeout(() => (label.textContent = original), 1800);
+      } catch {
+        // Sin permiso de portapapeles: el usuario puede seleccionar el texto a mano.
+      }
+    });
+  });
+</script>
+
+<style>
+  .wrap {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--blue);
+  }
+  h2 {
+    margin-top: 1rem;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+  }
+  .copy p {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.08rem;
+  }
+  .links {
+    list-style: none;
+    margin: 1.6rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text);
+    text-underline-offset: 4px;
+  }
+  .term {
+    overflow: hidden;
+    background: var(--term-bg);
+    box-shadow: var(--shadow);
+  }
+  .term-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 0.8rem 0.7rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .term-title {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  .copy-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    font: 500 0.82rem var(--sans);
+    cursor: pointer;
+  }
+  .copy-btn:hover {
+    color: var(--text);
+    border-color: var(--faint);
+  }
+  pre {
+    margin: 0;
+    padding: 1.4rem 1.4rem 0.6rem;
+    overflow-x: auto;
+    font-size: 0.92rem;
+    line-height: 1.9;
+  }
+  .line {
+    display: block;
+  }
+  .line::before {
+    content: '$ ';
+    color: var(--amber);
+  }
+  .open {
+    padding: 0 1.4rem 1.4rem;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: var(--faint);
+  }
+  .open span {
+    color: var(--ok);
+  }
+  @media (max-width: 900px) {
+    .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,158 @@
+---
+import Icon from './Icon.astro';
+import { release } from '../lib/release';
+import type es from '../i18n/es';
+
+interface Props {
+  t: typeof es;
+}
+
+const { t } = Astro.props;
+---
+
+<section class="section" id="descargar">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <h2>{t.download.title}</h2>
+      <p>{t.download.lead}</p>
+    </div>
+
+    <ul class="platforms">
+      {
+        release.platforms.map((p, i) => {
+          const info = t.download.platforms[p.id];
+          return (
+            <li class="card platform" data-platform={p.id} data-reveal style={`transition-delay:${i * 80}ms`}>
+              <span class="badge">{t.download.recommended}</span>
+              <span class="os-icon">
+                <Icon name={p.id} size={30} />
+              </span>
+              <h3>{info.name}</h3>
+              <p class="format">
+                {info.format} · {p.size}
+              </p>
+              <p class="note">{info.note}</p>
+              <a class="btn btn-ghost" href={p.href}>
+                <Icon name="download" />
+                {t.download.button}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div class="extra" data-reveal>
+      <a href={release.portable.href}>
+        {t.download.portable} <span>({release.portable.size})</span>
+      </a>
+      <a href={release.all}>
+        {t.download.all} <Icon name="arrow" size={16} />
+      </a>
+    </div>
+    <p class="version">{t.download.version} {release.version}</p>
+  </div>
+</section>
+
+<style>
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .platform {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 1.75rem 1.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .os-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  h3 {
+    margin-top: 1.3rem;
+    font-size: 1.5rem;
+  }
+  .format {
+    margin-top: 0.3rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+  .note {
+    flex: 1;
+    margin: 1rem 0 1.6rem;
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+  .badge {
+    display: none;
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+
+  /* La tarjeta del SO del visitante (la marca el script del Hero). */
+  .platform.is-detected {
+    border-color: color-mix(in srgb, var(--amber) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--amber) 30%, transparent), var(--shadow);
+  }
+  .platform.is-detected .badge {
+    display: block;
+  }
+  .platform.is-detected .btn {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--on-amber);
+  }
+
+  .extra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem 2rem;
+    margin-top: 2rem;
+  }
+  .extra a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    text-underline-offset: 4px;
+  }
+  .extra a:hover {
+    color: var(--text);
+  }
+  .extra span {
+    color: var(--faint);
+  }
+  .version {
+    margin-top: 1rem;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+  @media (max-width: 860px) {
+    .platforms {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

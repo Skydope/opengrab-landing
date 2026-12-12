@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/small-logo.png';
+import { REPO } from '../lib/release';
+import type es from '../i18n/es';
+
+interface Props {
+  lang: 'es' | 'en';
+  t: typeof es;
+}
+
+const { lang, t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const other = lang === 'es' ? `${base}/en/` : `${base}/`;
+---
+
+<footer>
+  <div class="container inner">
+    <div class="brand">
+      <Image src={logo} alt="" width={28} height={28} />
+      <div>
+        <strong>OpenGrab</strong>
+        <p>{t.footer.tagline}</p>
+      </div>
+    </div>
+    <ul>
+      <li><a href={REPO}>GitHub</a></li>
+      <li><a href={`${REPO}/tree/main/docs`}>{t.footer.docs}</a></li>
+      <li><a href={`${REPO}/blob/main/CHANGELOG.md`}>{t.footer.changelog}</a></li>
+      <li><a href={`${REPO}/blob/main/LICENSE`}>{t.footer.license}</a></li>
+      <li><a href={other} hreflang={lang === 'es' ? 'en' : 'es'}>{t.footer.lang}</a></li>
+    </ul>
+  </div>
+  <p class="container disclaimer">{t.footer.disclaimer}</p>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2.5rem;
+    font-size: 0.92rem;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .brand img {
+    border-radius: 50%;
+  }
+  .brand p {
+    color: var(--faint);
+    font-size: 0.85rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+  .disclaimer {
+    margin-top: 2rem;
+    font-size: 0.8rem;
+    color: var(--faint);
+  }
+</style>
